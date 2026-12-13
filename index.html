@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG CONTROL TOWER</title>
+    <style>
+      :root {
+        --bg: #070d18;
+        --bg-soft: #0b1424;
+        --panel: #101b30;
+        --panel-2: #0d1729;
+        --line: #26355a;
+        --gold: #d4af37;
+        --gold-soft: #e8cf7a;
+        --gold-deep: #9a7b1e;
+        --ink: #f2f4fa;
+        --ink-dim: #c3cbdd;
+        --ink-faint: #8e99b5;
+        --green: #35d07f;
+        --green-bg: #0e2e1f;
+        --amber: #f5a623;
+        --amber-bg: #33240a;
+        --red: #ff5a5a;
+        --red-bg: #3a1114;
+        --blue: #5aa2ff;
+        --blue-bg: #10233f;
+        --serif: "Playfair Display", "Didot", "Bodoni MT", Georgia, "Times New Roman", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1000px 480px at 50% -140px, rgba(212, 175, 55, 0.09), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 19px;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 22px 18px 60px; }
+
+      /* ---------- Private banner ---------- */
+      .private-banner {
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        background: linear-gradient(180deg, #4a0f13, #33090c);
+        border: 2px solid #a1262c;
+        border-radius: 12px;
+        padding: 14px 16px;
+        text-align: center;
+        font-weight: 800;
+        letter-spacing: 0.10em;
+        font-size: clamp(16px, 4.4vw, 20px);
+        color: #ffd9d9;
+      }
+      .private-banner .lock { font-size: 26px; }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; padding: 30px 0 4px; }
+      .tower-icon { font-size: 62px; line-height: 1; }
+      h1 {
+        font-family: var(--serif);
+        font-size: clamp(40px, 10vw, 64px);
+        letter-spacing: 0.05em;
+        margin: 10px 0 0;
+        color: var(--gold-soft);
+      }
+      .subtitle { margin: 8px 0 0; color: var(--ink-dim); font-size: clamp(18px, 4.6vw, 22px); }
+      .clock {
+        margin-top: 20px;
+        font-family: var(--serif);
+        font-size: clamp(38px, 10vw, 54px);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .clock .sec { font-size: 0.55em; color: var(--gold); }
+      .date-line { margin-top: 4px; color: var(--ink-dim); font-size: 18px; }
+
+      /* ---------- Stat strip ---------- */
+      .stats { margin: 30px 0 4px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+      .stat {
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--gold);
+        border-radius: 10px;
+        padding: 16px 8px 13px;
+        text-align: center;
+      }
+      .stat b { display: block; font-family: var(--serif); font-size: 36px; line-height: 1.1; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+      .stat span { display: block; margin-top: 5px; font-size: 14px; letter-spacing: 0.13em; color: var(--ink-faint); text-transform: uppercase; }
+      .stat.green { border-top-color: var(--green); } .stat.green b { color: var(--green); }
+      .stat.amber { border-top-color: var(--amber); } .stat.amber b { color: var(--amber); }
+      .stat.blue { border-top-color: var(--blue); } .stat.blue b { color: var(--blue); }
+
+      /* ---------- Sections ---------- */
+      .section-title {
+        font-family: var(--serif);
+        font-size: clamp(27px, 6.6vw, 34px);
+        font-weight: 700; letter-spacing: 0.08em;
+        margin: 46px 0 6px;
+        display: flex; align-items: center; gap: 16px;
+      }
+      .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+      .section-sub { margin: 0 0 20px; color: var(--ink-faint); font-size: 17px; }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 22px 20px;
+      }
+
+      /* ---------- Analytics chart ---------- */
+      .chart-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+      .chart-label { flex: 0 0 118px; font-size: 16px; font-weight: 700; color: var(--ink-dim); text-align: right; }
+      @media (max-width: 560px) { .chart-label { flex-basis: 92px; font-size: 14px; } }
+      .chart-track { flex: 1; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; height: 30px; overflow: hidden; }
+      .chart-bar { height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); border-radius: 0 8px 8px 0; min-width: 4px; }
+      .chart-num { flex: 0 0 34px; font-family: var(--serif); font-size: 22px; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+      .facts { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+      @media (min-width: 700px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+      .fact { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-align: center; }
+      .fact b { display: block; font-family: var(--serif); font-size: 30px; color: var(--gold-soft); }
+      .fact span { font-size: 15px; color: var(--ink-faint); letter-spacing: 0.06em; }
+
+      /* ---------- Controls ---------- */
+      .controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+      @media (min-width: 760px) { .controls { grid-template-columns: 1.4fr 1fr 1fr; } }
+      .controls label { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-faint); text-transform: uppercase; margin-bottom: 6px; }
+      input[type="search"], input[type="text"], select, textarea {
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 14px;
+        font-size: 19px;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: var(--panel-2);
+        border: 2px solid var(--line);
+        border-radius: 10px;
+      }
+      input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+        outline: 3px solid var(--gold-soft); outline-offset: 2px;
+      }
+
+      /* ---------- Chunky buttons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 56px;
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: 1px solid var(--gold-deep);
+        background: linear-gradient(180deg, #e8cf7a, #c9a227);
+        color: #191300;
+        font-size: 19px; font-weight: 800; letter-spacing: 0.04em;
+        text-decoration: none; text-align: center;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #6d5a1e;
+        transition: transform 0.06s ease, box-shadow 0.06s ease;
+        user-select: none; -webkit-user-select: none;
+      }
+      .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6d5a1e; }
+      .btn.dark {
+        background: linear-gradient(180deg, #22335a, #16233f);
+        color: var(--gold-soft);
+        border-color: var(--line);
+        box-shadow: 0 4px 0 #060b16;
+      }
+      .btn.dark:active { box-shadow: 0 1px 0 #060b16; }
+      .btn.small { min-height: 48px; font-size: 17px; padding: 9px 14px; }
+
+      /* ---------- App board ---------- */
+      .board { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 760px) { .board { grid-template-columns: 1fr 1fr; } }
+      .app-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .app-head { display: flex; align-items: center; gap: 14px; }
+      .app-icon {
+        flex: 0 0 auto; width: 62px; height: 62px;
+        border-radius: 14px;
+        background: var(--panel-2);
+        border: 1px solid var(--gold-deep);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 32px; line-height: 1;
+      }
+      .app-num { font-size: 14px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); }
+      .app-name { margin: 2px 0 0; font-size: 21px; font-weight: 800; line-height: 1.25; }
+      .app-cat { margin: 2px 0 0; font-size: 15px; color: var(--ink-faint); letter-spacing: 0.05em; }
+      .app-note { margin: 0; font-size: 16px; color: var(--ink-dim); }
+      .app-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 16px; color: var(--ink-dim); }
+      .app-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+      .status-btn {
+        min-height: 56px;
+        border-radius: 12px;
+        font-size: 17px; font-weight: 800; letter-spacing: 0.05em;
+        cursor: pointer;
+        border: 2px solid;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        transition: transform 0.06s ease;
+        user-select: none; -webkit-user-select: none;
+      }
+      .status-btn:active { transform: translateY(2px); }
+      .status-btn .dot { width: 13px; height: 13px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+      .st-live { background: var(--green-bg); color: var(--green); border-color: #1d5c3a; box-shadow: 0 4px 0 #0a2015; }
+      .st-check { background: var(--amber-bg); color: var(--amber); border-color: #7a5510; box-shadow: 0 4px 0 #241806; }
+      .st-updating { background: var(--blue-bg); color: var(--blue); border-color: #2c4f86; box-shadow: 0 4px 0 #081426; }
+      .st-paused { background: var(--red-bg); color: var(--red); border-color: #7c272b; box-shadow: 0 4px 0 #20080a; }
+      .empty-msg { text-align: center; color: var(--ink-faint); font-size: 19px; padding: 28px 10px; }
+
+      /* ---------- Works & crew lists ---------- */
+      .watch-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 760px) { .watch-list { grid-template-columns: 1fr 1fr; } }
+      .watch-item {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+      }
+      .watch-item .wi-icon { font-size: 30px; flex: 0 0 auto; }
+      .watch-item .wi-body { flex: 1; min-width: 0; }
+      .watch-item h3 { margin: 0; font-size: 19px; line-height: 1.3; }
+      .watch-item p { margin: 3px 0 0; font-size: 15px; color: var(--ink-faint); }
+      .watch-item .btn { flex: 0 0 auto; }
+      .crew-item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+      .crew-item h3 { margin: 0 0 4px; font-size: 21px; }
+      .crew-item p { margin: 0; color: var(--ink-dim); font-size: 17px; }
+      .crew-badge {
+        display: inline-block; padding: 3px 12px; border-radius: 999px;
+        font-size: 14px; font-weight: 800; letter-spacing: 0.08em;
+        background: var(--green-bg); color: var(--green); border: 1px solid #1d5c3a;
+        vertical-align: middle; margin-left: 8px;
+      }
+      .crew-badge.guard { background: var(--red-bg); color: #ffb3b3; border-color: #7c272b; }
+
+      /* ---------- Log ---------- */
+      .log-form { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 760px) { .log-form { grid-template-columns: 1fr 1.6fr auto; align-items: end; } }
+      .log-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+      .log-entry {
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+      }
+      .log-entry .le-body { flex: 1; min-width: 0; }
+      .log-entry .le-app { font-weight: 800; font-size: 18px; }
+      .log-entry .le-date { font-size: 14px; color: var(--ink-faint); letter-spacing: 0.05em; }
+      .log-entry .le-text { margin: 4px 0 0; color: var(--ink-dim); font-size: 17px; }
+      .log-del {
+        flex: 0 0 auto; min-width: 48px; min-height: 48px;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--red);
+        font-size: 20px; cursor: pointer;
+      }
+
+      /* ---------- Feedback desk ---------- */
+      .honest-box {
+        background: var(--amber-bg); border: 2px solid #7a5510; border-radius: 12px;
+        padding: 16px 18px; margin: 0 0 18px;
+      }
+      .honest-box p { margin: 0; font-size: 19px; font-weight: 700; color: #ffe1a8; }
+      .desk-text { margin: 0 0 16px; font-size: 19px; color: var(--ink-dim); }
+      .fb-form { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 760px) {
+        .fb-form { grid-template-columns: 1.4fr 0.7fr 1fr; }
+        .fb-form .fb-wide { grid-column: 1 / -1; }
+      }
+      .fb-form label, .fb-label {
+        display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.08em;
+        color: var(--ink-faint); text-transform: uppercase; margin-bottom: 6px;
+      }
+      .fb-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+      .fb-entry { flex-wrap: wrap; }
+      .fb-stars { color: var(--gold-soft); letter-spacing: 2px; font-size: 18px; }
+      .fb-topic { font-weight: 800; color: var(--gold-soft); }
+      .fb-status { flex: 1 1 100%; }
+      @media (min-width: 760px) { .fb-status { flex: 0 0 auto; min-width: 190px; } }
+      .fb-del {
+        flex: 0 0 auto; min-width: 56px; min-height: 56px;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--red);
+        font-size: 20px; cursor: pointer;
+      }
+      .crew-badge.waves { background: var(--amber-bg); color: var(--amber); border-color: #7a5510; }
+      .roster-panel { margin-top: 14px; }
+
+      .backup-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 760px) { .backup-row { grid-template-columns: repeat(3, 1fr); } }
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+        background: #16233f; color: var(--gold-soft);
+        border: 2px solid var(--gold); border-radius: 12px;
+        padding: 14px 22px; font-size: 18px; font-weight: 700;
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+        max-width: calc(100vw - 32px); text-align: center; z-index: 50;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 28px; text-align: center; }
+      footer .closing { font-family: var(--serif); font-style: italic; font-size: 21px; color: var(--gold-soft); margin: 0 auto; max-width: 620px; line-height: 1.55; }
+      footer .credit { margin-top: 16px; font-size: 15px; letter-spacing: 0.08em; color: var(--ink-faint); }
+      @media (prefers-reduced-motion: reduce) { .btn, .status-btn, .toast { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="private-banner" role="note">
+        <span class="lock" aria-hidden="true">🔒</span>
+        <span>PRIVATE — FOUNDER'S EYES ONLY · NEVER SHARE THIS PAGE</span>
+        <span class="lock" aria-hidden="true">🔒</span>
+      </div>
+
+      <header>
+        <div class="tower-icon" aria-hidden="true">🗼</div>
+        <h1>SG CONTROL TOWER</h1>
+        <p class="subtitle">One tower watching over the whole fleet — monitoring, updates &amp; analytics for every app.</p>
+        <div class="clock" id="clock" aria-label="Current time in Tokyo">--:--<span class="sec">:--</span></div>
+        <div class="date-line" id="dateline">Tokyo, Japan</div>
+      </header>
+
+      <section class="stats" aria-label="Fleet at a glance">
+        <div class="stat"><b>107</b><span>Apps in the fleet</span></div>
+        <div class="stat blue"><b>9</b><span>Works pages watched</span></div>
+        <div class="stat green"><b id="statLive">107</b><span>Apps live</span></div>
+        <div class="stat amber"><b id="statAttention">0</b><span>Need attention</span></div>
+      </section>
+
+      <h2 class="section-title">📊 FLEET ANALYTICS</h2>
+      <p class="section-sub">The real shape of the fleet — counted from the 107 apps themselves.</p>
+      <div class="panel">
+        <div id="catChart" aria-label="Apps by category"></div>
+        <div class="facts">
+          <div class="fact"><b>322</b><span>GITHUB REPOSITORIES CREATED</span></div>
+          <div class="fact"><b>285</b><span>PUBLIC REPOS AUDITED &amp; TENDED</span></div>
+          <div class="fact"><b>97</b><span>PAGES ON PATROL + BUG WATCH</span></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">🛰️ MONITORING BOARD</h2>
+      <p class="section-sub">Every app, one board. Tap a status button to change it — LIVE → NEEDS CHECK → UPDATING → PAUSED. Tap ✓ CHECKED to stamp today's date.</p>
+
+      <div class="controls">
+        <div>
+          <label for="searchBox">Search an app</label>
+          <input type="search" id="searchBox" placeholder="Type a name… e.g. Guardian" autocomplete="off" />
+        </div>
+        <div>
+          <label for="catFilter">Category</label>
+          <select id="catFilter"></select>
+        </div>
+        <div>
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="all">All statuses</option>
+            <option value="live">🟢 Live</option>
+            <option value="check">🟡 Needs check</option>
+            <option value="updating">🔵 Updating</option>
+            <option value="paused">🔴 Paused</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="board" id="board"></div>
+      <p class="empty-msg" id="emptyMsg" hidden>No app matches that search. Try another name or category.</p>
+
+      <h2 class="section-title">📚 WORKS &amp; PAGES UNDER WATCH</h2>
+      <p class="section-sub">The founder pages and works the Tower also keeps an eye on.</p>
+      <div class="watch-list" id="worksList"></div>
+
+      <h2 class="section-title">🛠️ MAINTENANCE CREW</h2>
+      <p class="section-sub">The watch jobs that guard the fleet around the clock — check-and-report only.</p>
+      <div>
+        <div class="crew-item">
+          <h3>🛡️ SAFEWAY GUARDIAN Health Watch <span class="crew-badge">EVERY 6 HOURS</span></h3>
+          <p>Checks the Guardian's weather feed, the P2P / USGS earthquake feeds and its build state. Silent when healthy — it speaks only when something is truly wrong.</p>
+        </div>
+        <div class="crew-item">
+          <h3>🔒 Privacy Guard <span class="crew-badge guard">EVERY 6 HOURS</span></h3>
+          <p>Verifies three pages stay UNshared: the private BP DIARY, the Day 1 Camera Edition, and the Day 1 story page. It holds standing permission to unshare any of those three the moment it finds one public — then it reports to you.</p>
+        </div>
+        <div class="crew-item">
+          <h3>🔭 App Maintenance Patrol <span class="crew-badge">DAILY · 07:17 JST</span></h3>
+          <p>Verifies all 97 public pages are still shared and healthy. Silent when all is well; one plain-words alert lists any problem it finds.</p>
+        </div>
+        <div class="crew-item">
+          <h3>👁️ Fleet Bug Watch <span class="crew-badge">DAILY · ~08:03 JST</span></h3>
+          <p>Opens the fleet's pages and hunts the bugs a visitor would hit: sticky bars that trap the scroll, colours that switch with the phone's light/dark setting, sideways scroll on phone screens, buttons that don't respond, anything visibly broken. The five front doors — University, QUENNE, Dashboard, Guardian, OS Gate — are inspected every day, plus 13 more pages in rotation, so the whole fleet is rendered and checked every week. Watch-and-report only: it never touches a page. Its first report found six bugs — all six were fixed and re-shared live the same morning.</p>
+        </div>
+        <div class="crew-item">
+          <h3>🌸 Empowered Filipinas 2026 <span class="crew-badge guard">HELD — YOUR DECISION</span></h3>
+          <p>Sharing is currently off and the link is down. You decided to leave it as-is for now and look at other options when you are back — the Tower keeps it on the watch list.</p>
+        </div>
+      </div>
+
+      <h2 class="section-title">📝 UPDATE LOG</h2>
+      <p class="section-sub">Write down what changed, app by app — your own tower logbook.</p>
+      <div class="panel">
+        <div class="log-form">
+          <div>
+            <label for="logApp" style="display:block;font-size:15px;font-weight:700;letter-spacing:0.08em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px;">App</label>
+            <select id="logApp"></select>
+          </div>
+          <div>
+            <label for="logText" style="display:block;font-size:15px;font-weight:700;letter-spacing:0.08em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px;">What changed?</label>
+            <input type="text" id="logText" placeholder="e.g. Splash removed — opens faster" autocomplete="off" />
+          </div>
+          <button class="btn" id="logAdd" type="button">＋ ADD ENTRY</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+        <p class="empty-msg" id="logEmpty">No entries yet this visit. Add your first one above.</p>
+      </div>
+
+      <h2 class="section-title">💬 FEEDBACK DESK</h2>
+      <p class="section-sub">Where visitor feedback from every app is reviewed and turned into action.</p>
+      <div class="panel">
+        <p class="desk-text">Every app in the fleet now carries a feedback door. Visitor feedback from every app arrives in the SAFEWAY GUARDIAN account inbox (<strong>safewayguardian@gmail.com</strong>), with the app's name in the subject line. This desk is the review end of that system: read the feedback in the inbox, log it here, mark it Seen, and mark it again when the action is taken.</p>
+        <div class="honest-box" role="note">
+          <p>⚠️ HONEST WORD: The apps send feedback through the visitor's own mail app to safewayguardian@gmail.com — nothing flows into this desk by itself. Every entry below is logged here by hand from the inbox.</p>
+        </div>
+        <div class="fb-form">
+          <div>
+            <label for="fbApp">App</label>
+            <select id="fbApp"></select>
+          </div>
+          <div>
+            <label for="fbStars">Stars</label>
+            <select id="fbStars">
+              <option value="5">★★★★★ · 5</option>
+              <option value="4">★★★★☆ · 4</option>
+              <option value="3">★★★☆☆ · 3</option>
+              <option value="2">★★☆☆☆ · 2</option>
+              <option value="1">★☆☆☆☆ · 1</option>
+              <option value="0">No stars given</option>
+            </select>
+          </div>
+          <div>
+            <label for="fbTopic">Topic</label>
+            <input type="text" id="fbTopic" placeholder="e.g. Bug · Idea · Praise · Question" autocomplete="off" />
+          </div>
+          <div class="fb-wide">
+            <label for="fbSummary">Message summary</label>
+            <input type="text" id="fbSummary" placeholder="A short summary of what the visitor said" autocomplete="off" />
+          </div>
+          <button class="btn fb-wide" id="fbAdd" type="button">＋ LOG FEEDBACK</button>
+        </div>
+        <div class="fb-list" id="fbList"></div>
+        <p class="empty-msg" id="fbEmpty">No feedback logged yet this visit. When a feedback email lands in the SAFEWAY GUARDIAN account inbox, log it here by hand.</p>
+      </div>
+
+      <div class="panel roster-panel">
+        <p class="desk-text"><strong>🚪 FEEDBACK DOORS — THE ROSTER.</strong> These doors are live now; the rest of the fleet gets its feedback door in waves.</p>
+        <div class="watch-list">
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🎓</div><div class="wi-body"><h3>SG WEB APP UNIVERSITY</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🛡️</div><div class="wi-body"><h3>SAFEWAY GUARDIAN</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🌐</div><div class="wi-body"><h3>SG WEB BROWSER</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">📺</div><div class="wi-body"><h3>SG CHANNEL</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🤝</div><div class="wi-body"><h3>SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL (THE TRIO)</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">⭕</div><div class="wi-body"><h3>SG PEOPLE CIRCLE + SAFEWAY GUARDIAN (№ 76)</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">⭕</div><div class="wi-body"><h3>SG SOCIAL CIRCLE</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🏪</div><div class="wi-body"><h3>SG MARKETPLACE</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">👑</div><div class="wi-body"><h3>QUENNE</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🧭</div><div class="wi-body"><h3>NICK SANTIAGO APP DASHBOARD</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🚪</div><div class="wi-body"><h3>SG OS GATE</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🎬</div><div class="wi-body"><h3>PROCUT STUDIO</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">📸</div><div class="wi-body"><h3>SnapMagic</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🎵</div><div class="wi-body"><h3>SG AI BAND</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🎪</div><div class="wi-body"><h3>EVENT STUDIO</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🌌</div><div class="wi-body"><h3>Nick's GitHub Universe</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🛡️</div><div class="wi-body"><h3>SG CYBER SHIELD X</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🏗️</div><div class="wi-body"><h3>BUSINESS ARCHITECT / ENGINEER</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🌿</div><div class="wi-body"><h3>HERBAL GUARDIAN</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🚨</div><div class="wi-body"><h3>CALAMITY REPORT</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🩺</div><div class="wi-body"><h3>COMPUTER MEDIC</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">💧</div><div class="wi-body"><h3>AEROWELL</h3><p>Feedback door open</p></div><span class="crew-badge">LIVE</span></div>
+          <div class="watch-item"><div class="wi-icon" aria-hidden="true">🌊</div><div class="wi-body"><h3>THE REST OF THE FLEET</h3><p>Every other app in the fleet of 107</p></div><span class="crew-badge waves">FEEDBACK DOOR — COMING IN WAVES</span></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">💾 BACK UP &amp; RESTORE</h2>
+      <p class="section-sub">The board and logbook live in this visit. Download a backup file to keep them, and import it anytime to bring them back.</p>
+      <div class="backup-row">
+        <button class="btn" id="btnDownload" type="button">⬇ DOWNLOAD BACKUP</button>
+        <button class="btn dark" id="btnCopy" type="button">📋 COPY STATUS SUMMARY</button>
+        <label class="btn dark" for="importFile" style="cursor:pointer;">⬆ IMPORT BACKUP</label>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+      </div>
+
+      <footer>
+        <p class="closing">“One hundred seven apps, one tower. Nothing flies without the founder knowing.”</p>
+        <p class="credit">SG CONTROL TOWER · PRIVATE EDITION · CREATED BY NICK SANTIAGO · TOKYO, JAPAN</p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      /* ================= Fleet data — the fleet's apps + works ================= */
+      var APPS = [
+        { n: 1,  name: "SAFEWAY GUARDIAN", icon: "🛡️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SAFEWAY-GUARDIAN/", note: "Flagship. Finds the user on open — weather, warnings & evacuation move to where the visitor stands; location stays on their phone. Sponsor is now plain SG CHANNEL." },
+        { n: 2,  name: "PROCUT STUDIO", icon: "🎬", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/procut-studio/", note: "" },
+        { n: 3,  name: "SnapMagic", icon: "✨", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/snapmagic-first-edition/", note: "" },
+        { n: 4,  name: "Nick's GitHub Universe", icon: "🌌", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/nick-s-github-universe/", note: "" },
+        { n: 5,  name: "SG AI BAND", icon: "🎸", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-ai-band-first-edition/", note: "" },
+        { n: 6,  name: "EVENT STUDIO", icon: "🎪", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/event-studio-first-edition/", note: "" },
+        { n: 7,  name: "SG CYBER SHIELD X", icon: "🛡️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cyber-shield-x/", note: "" },
+        { n: 8,  name: "BUSINESS ARCHITECT / ENGINEER", icon: "📐", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/business-architect-engineer/", note: "" },
+        { n: 9,  name: "HERBAL GUARDIAN", icon: "🌿", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/herbal-guardian/", note: "" },
+        { n: 10, name: "CALAMITY REPORT", icon: "🌋", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/calamity-report/", note: "" },
+        { n: 11, name: "COMPUTER MEDIC", icon: "🩺", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/computer-medic/", note: "" },
+        { n: 12, name: "BP DIARY — Public Edition", icon: "💓", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/bp-diary-public-edition/", note: "Public twin only — the private BP DIARY is never on this board." },
+        { n: 13, name: "SG BUILDMASTER", icon: "🏗️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-buildmaster/", note: "" },
+        { n: 14, name: "SG JOB FINDER", icon: "💼", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-job-finder/", note: "" },
+        { n: 15, name: "SG TRAVEL", icon: "✈️", cat: "Travel", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-travel/", note: "" },
+        { n: 16, name: "SG MARKET RADAR", icon: "📡", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-market-radar/", note: "" },
+        { n: 17, name: "SG DAYBOOK", icon: "📖", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-daybook/", note: "" },
+        { n: 18, name: "SG LEARN PROGRAMMING", icon: "💻", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-learn-programming/", note: "" },
+        { n: 19, name: "SG CAREER ADVISER", icon: "🧭", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-career-adviser/", note: "" },
+        { n: 20, name: "SG FAMILY TREE ARCHIVE", icon: "🌳", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-family-tree-archive/", note: "" },
+        { n: 21, name: "SG KNOWLEDGE ATLAS", icon: "🗺️", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-encyclopedia/", note: "" },
+        { n: 22, name: "SG LEDGER", icon: "📒", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-ledger/", note: "" },
+        { n: 23, name: "SG LEGAL COMPASS", icon: "⚖️", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-legal-compass/", note: "" },
+        { n: 24, name: "SG HEALTH DESK", icon: "🏥", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-health-desk/", note: "" },
+        { n: 25, name: "SG PROMO DESK", icon: "📣", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-promo-desk/", note: "" },
+        { n: 26, name: "SG SHOPPING BUDDY", icon: "🛒", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shopping-buddy/", note: "" },
+        { n: 27, name: "SG DIY MASSAGE TUTORIAL", icon: "💆", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-diy-massage-tutorial/", note: "" },
+        { n: 28, name: "SG COOKING TUTORIAL", icon: "👨‍🍳", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-tutorial/", note: "" },
+        { n: 29, name: "SG NIHONGO & KANJI", icon: "🈳", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-nihongo-kanji/", note: "" },
+        { n: 30, name: "SG CAMERA TREASURES", icon: "📷", cat: "Camera & Photo", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-camera-treasures/", note: "" },
+        { n: 31, name: "SG FASHION DESIGN", icon: "👗", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-fashion-design/", note: "" },
+        { n: 32, name: "SG SHOOTER'S EYE", icon: "👁️", cat: "Camera & Photo", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shooter-s-eye/", note: "" },
+        { n: 33, name: "SG JAPAN TRAVEL BUDDY", icon: "🗾", cat: "Travel", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-japan-travel-buddy/", note: "" },
+        { n: 34, name: "SG PHILIPPINES TRAVEL BUDDY", icon: "🇵🇭", cat: "Travel", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-philippines-travel-buddy/", note: "" },
+        { n: 35, name: "SG EVENT PHOTOGRAPHERS / VIDEOGRAPHERS GUIDE", icon: "🎥", cat: "Camera & Photo", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-event-photographers-videographers-guide/", note: "" },
+        { n: 36, name: "SG CAMERA DIY MAINTENANCE", icon: "🔧", cat: "Camera & Photo", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-camera-diy-maintenance/", note: "" },
+        { n: 37, name: "SG STANDOUT CAMERA", icon: "📸", cat: "Camera & Photo", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-standout-camera/", note: "" },
+        { n: 38, name: "SG SHOOTER'S MAP JAPAN", icon: "📍", cat: "Camera & Photo", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shooter-s-map-japan/", note: "" },
+        { n: 39, name: "SG PROPERTY COMPASS", icon: "🏠", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-property-compass/", note: "" },
+        { n: 40, name: "SG BUDGET WISE", icon: "💰", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-budget-wise/", note: "" },
+        { n: 41, name: "SG WORLD TRAVEL BUDDY", icon: "🌍", cat: "Travel", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-world-travel-buddy/", note: "" },
+        { n: 42, name: "SG COOKING PLANNER", icon: "🍳", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-planner/", note: "Built Dec 4 — budget & ingredient-aware meal planning." },
+        { n: 43, name: "SG RETIREMENT PLANNER", icon: "🌅", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-retirement-planner/", note: "Built Dec 4 — pension, health and enjoying life." },
+        { n: 44, name: "SG PEOPLE CIRCLE", icon: "⭕", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/", note: "Family, community, society & company members." },
+        { n: 45, name: "SG STORM CHASER", icon: "⛈️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-storm-chaser/", note: "Trilingual live storm tracker: Open-Meteo instruments for 11 Japanese cities plus GPS/search, storm status banner, 24-hour chart, Typhoon Desk, safety rules & Chaser's Field Log." },
+        { n: 46, name: "SG BUDGET TICKET CHASER", icon: "🎟️", cat: "Money & Planning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-budget-ticket-chaser/", note: "Released Dec 4 as № 46." },
+        { n: 47, name: "SG eLIBRARY", icon: "📚", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-elibrary/", note: "Released Dec 4 as № 47 — 46 books, one per app, in 6 collections." },
+        { n: 48, name: "SG MORNING BOARD", icon: "☀️", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-MORNING-BOARD/", note: "Released Dec 4 as № 48 — the whole morning on one screen: clock, weather, headlines, shift and earthquake glance." },
+        { n: 49, name: "SG OFFICE", icon: "🏢", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-office/", note: "Released Dec 4 as № 49 — one desk: notes, tasks, focus timer, calculator, converter and office doors." },
+        { n: 50, name: "SG HEALTH RISK AWARENESS", icon: "❤️‍🩹", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-health-risk-awareness/", note: "Released Dec 4 as № 50 — national public-health campaign: Know the Risk, Spot the Signs, Protect Yourself, When to Seek Care." },
+        { n: 51, name: "SG DIGITAL FRONTLINE", icon: "📰", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-digital-frontline/", note: "Released Dec 4 as № 51 — cyber technology breaking news." },
+        { n: 52, name: "SG CORE OS", icon: "🖥️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-core-os/", note: "Released Dec 4 as № 52 — the dream itself: SG CORE OS, easy to understand, built to serve." },
+        { n: 53, name: "SG HOLIDAY PLANNER", icon: "📅", cat: "Travel", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-holiday-planner/", note: "Released Dec 4 as № 53 — holiday countdown, Japan & Philippines calendars, Stretch Your Leave and plan board." },
+        { n: 54, name: "SG LOOKBOOK", icon: "👗", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-lookbook/", note: "Released Dec 4 as № 54 — style guide for every event: outfits, hair for her and him, nails and look builder." },
+        { n: 55, name: "QUANTUM GUARDIAN PRO", icon: "🛡️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quantum-guardian-pro/", note: "Released Dec 4 as № 55 — AI threat-detection & quarantine engine for SG QUANTUM OS, with real-file scanning: pick a file and the page measures its real bytes on-device." },
+        { n: 56, name: "SG QUANTUM OS", icon: "🖥️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-quantum-os/", note: "Released Dec 4 as № 56 — the living web edition of the Quantum OS line, with the Fleet Dock, Elemental Balance Monitor and the Protection Heart." },
+        { n: 57, name: "SAFEWAY-OS", icon: "🛡️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/safeway-os/", note: "Released Dec 4 as № 57 — the Safeway operating system, awake in the OS fleet." },
+        { n: 58, name: "AEGIS-OS", icon: "🛡️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/aegis-os/", note: "Released Dec 5 as № 58 — the Aegis shield operating system, awake in the OS fleet." },
+        { n: 59, name: "SG OS GATE", icon: "🚪", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-os-gate/", note: "Released Dec 5 as № 59 — the gate to the awakened OS fleet." },
+        { n: 60, name: "AETHERMIND-OS", icon: "🧠", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/aethermind-os/", note: "Released Dec 5 as № 60 — the Aethermind operating system, awake in the OS fleet." },
+        { n: 61, name: "PENTARCHON-OS", icon: "🏛️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/pentarchon-os/", note: "Released Dec 5 as № 61 — the Pentarchon operating system, awake in the OS fleet." },
+        { n: 62, name: "ELEMENTS-OS", icon: "🌍", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/elements-os/", note: "Released Dec 5 as № 62 — the Elements operating system, awake in the OS fleet." },
+        { n: 63, name: "QUENNE-AI-OS", icon: "🤖", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-ai-os/", note: "Released Dec 5 as № 63 — the QUENNE AI operating system, awake in the OS fleet." },
+        { n: 64, name: "TRI-ARCH-AI-OS", icon: "🔺", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/tri-arch-ai-os/", note: "Released Dec 5 as № 64 — the Tri-Arch AI operating system, awake in the OS fleet." },
+        { n: 65, name: "TRIFORM-INTELLIGENCE-OS", icon: "🧩", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/triform-intelligence-os/", note: "Released Dec 5 as № 65 — the Triform Intelligence operating system, awake in the OS fleet." },
+        { n: 66, name: "SG-TRINITY-OS", icon: "🔱", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-trinity-os/", note: "Released Dec 5 as № 66 — the SG Trinity operating system, awake in the OS fleet." },
+        { n: 67, name: "QUANTUM-BIOLOGICAL-OS", icon: "🧬", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quantum-biological-os/", note: "Released Dec 5 as № 67 — the Quantum Biological operating system, awake in the OS fleet." },
+        { n: 68, name: "QUANTUM-6G-AI-OS", icon: "📶", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quantum-6g-ai-os/", note: "Released Dec 5 as № 68 — the Quantum 6G AI operating system, awake in the OS fleet." },
+        { n: 69, name: "DUAL-CORE-OS", icon: "🖥️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/dual-core-os/", note: "Released Dec 5 as № 69 — the Dual-Core operating system, awake in the OS fleet." },
+        { n: 70, name: "QUENNE-LINUX-AI-OS", icon: "🐧", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-linux-ai-os/", note: "Released Dec 5 as № 70 — the QUENNE Linux AI operating system, awake in the OS fleet." },
+        { n: 71, name: "STELLARIS", icon: "🌟", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/stellaris/", note: "Released Dec 5 as № 71 — Stellaris, awake in the OS fleet." },
+        { n: 72, name: "ORGANOS", icon: "🫀", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/organos/", note: "Released Dec 5 as № 72 — Organos, awake in the OS fleet." },
+        { n: 73, name: "SG-STALLION-OS", icon: "🐎", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-stallion-os/", note: "Released Dec 5 as № 73 — the SG Stallion operating system, awake in the OS fleet." },
+        { n: 74, name: "SG-HIS-OS", icon: "🏥", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-his-os/", note: "Released Dec 5 as № 74 — the SG HIS operating system, awake in the OS fleet." },
+        { n: 75, name: "QUENNE-Space-OS", icon: "🚀", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-space-os/", note: "Released Dec 6 as № 75 — the QUENNE Space operating system, awake in the OS fleet." },
+        { n: 76, name: "SG PEOPLE CIRCLE + SAFEWAY GUARDIAN", icon: "⭕", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle-safeway-guardian/", note: "Released Dec 6 as № 76 — SG People Circle and Safeway Guardian, together in one edition." },
+        { n: 77, name: "QUENNE-MED-AI-OS", icon: "⚕️", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-med-ai-os/", note: "Released Dec 6 as № 77 — the medical AI OS, awake as the 21st OS." },
+        { n: 78, name: "CORONA-PROTOCOL-OS", icon: "🦠", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-os/", note: "Released Dec 6 as № 78 — the Corona Protocol operating system, awake as the 22nd OS." },
+        { n: 79, name: "SG REALTIME EVENT SCHEDULER", icon: "📅", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-realtime-event-scheduler/", note: "Released Dec 7 as № 79 — the realtime event scheduler, a living program board for any event." },
+        { n: 80, name: "SG WEB APP UNIVERSITY", icon: "🎓", cat: "Learning", url: "https://nickjaimes.github.io/SG-UNIVERSITY/", note: "Released Dec 7 as № 80 — the University: every QUENNE project as a lesson, with the QUENNE Method as the founding course." },
+        { n: 81, name: "SG UNIVERSITY ANALYTICS", icon: "📊", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-university-analytics/", note: "Released Dec 7 as № 81 — the University's counting house: 79 lessons in 7 faculties, the student standings and the LinkedIn debut, every figure computed from the University's own catalogue." },
+        { n: 82, name: "QUENNE-ENERGOS", icon: "⚡", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-energos/", note: "Released Dec 7 as № 82 — the Quantum Edge Neuromorphic Energy Operating System, awake as the 23rd OS: a planetary-scale energy intelligence platform — Triad Vulcan · Sol · Terra." },
+        { n: 83, name: "QUENNE-MED BIO-FACTORY", icon: "🫀", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-med-bio-factory/", note: "Released Dec 7 as № 83 — the organ-regeneration chapter of the QUENNE-MED line, built from the founder's two vision posters under the honesty frame (vision/design concept, education only, not a medical service)." },
+        { n: 84, name: "SG MARKETPLACE", icon: "🏪", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-marketplace/", note: "Released Dec 7 as № 84 — the fleet's marketplace: post merchandise in a professional presentation, browse and search to buy, advertise anything — plus Giveaways, free items passed on the Japan way." },
+        { n: 85, name: "SG SOCIAL CIRCLE", icon: "⭕", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-social-circle/", note: "Released Dec 7 as № 85 — every family or community can have their OWN social media, freely customizable, with data stored on the member's own storage, never a big company's server." },
+        { n: 86, name: "QUENNE SUPERCOMPUTER", icon: "🖥️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-supercomputer/", note: "Released Dec 7 as № 86 — the QUENNE supercomputer." },
+        { n: 87, name: "MUSEUM OF LIGHT — GENESIS HALL", icon: "🏛️", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/museum-of-light-genesis-hall/", note: "Released Dec 7 as № 87 — the Museum of Light, Genesis Hall, with its 3D Walk." },
+        { n: 88, name: "THE EXPANDED ARCHIVE", icon: "📚", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/the-expanded-archive/", note: "Released Dec 7 as № 88 — the expanded research archive: seven visions expounded beside the real world, every number sourced." },
+        { n: 89, name: "SG CHANNEL", icon: "📺", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/", note: "Released Dec 7 as № 89 — disaster news and preparedness channel for Japan, the Philippines and the world, with IMMEDIATE NEWS one tap from the official sources." },
+        { n: 90, name: "SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL", icon: "🔱", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/", note: "Released Dec 7 as № 90 — the Trio: SG Channel (the eyes), SG People Circle (the people) and Safeway Guardian (the shield) interconnected in one edition — each one helps the other." },
+        { n: 91, name: "SG WEB BROWSER", icon: "🌐", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-web-browser/", note: "Released Dec 8 as № 91 — the fleet's own web browser: one big bar for addresses & search (Google / DuckDuckGo / Bing), 20 quick doors to the fleet and the world, plus My Doors for your own favourites." },
+        { n: 92, name: "AEROWELL", icon: "💧", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/aerowell/", note: "Released Dec 8 as № 92 — water, shaped by the air: an atmospheric water concept in Home, Trail and Community editions, under the honest frame (concept figures unverified; water is not drinking water until a laboratory says so)." },
+        { n: 93, name: "QUENNE GAMES", icon: "🎮", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/", note: "" },
+        { n: 94, name: "TRINITY TNMC-AI", icon: "🔱", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/trinity-tnmc-ai/", note: "" },
+        { n: 95, name: "SG EARTH GUARDIAN", icon: "🌍", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-earth-guardian/", note: "" },
+        { n: 96, name: "SG MULTIMODAL DISCOVERY ENGINE", icon: "🔍", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-multimodal-discovery-engine/", note: "" },
+        { n: 97, name: "SG CONNECT", icon: "🤝", cat: "Daily Life", url: "https://nickjaimes.github.io/SG-CONNECT/", note: "" },
+        { n: 98, name: "SG GOLDEN PATH", icon: "🌟", cat: "Learning", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-golden-path/", note: "" },
+        { n: 99, name: "SAFEWAY GUARDIAN — THE RESCUE SYSTEM", icon: "🚨", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/safeway-guardian-rescue-system/", note: "" },
+        { n: 100, name: "AERO-DUO", icon: "✈️", cat: "Creative & Media", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/aero-duo/", note: "" },
+        { n: 101, name: "SG CONVERTER", icon: "🔄", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-converter/", note: "" },
+        { n: 102, name: "SGPL APP-BUILDER", icon: "🏗️", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sgpl-app-builder/", note: "" },
+        { n: 103, name: "SG MULTIMODAL APP-BUILDER", icon: "🧩", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-multimodal-app-builder/", note: "" },
+        { n: 104, name: "SG VAULT DRIVE", icon: "🔐", cat: "Work & Tech", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-vault-drive/", note: "" },
+        { n: 105, name: "SG MAP", icon: "🗺️", cat: "Travel", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-map/", note: "" },
+        { n: 106, name: "MULTI MODAL SMART CITY CYBER SHIELD", icon: "🛡️", cat: "Safety & Emergency", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/multi-modal-smart-city-cyber-shield/", note: "" },
+        { n: 107, name: "PANORAMA — Outbreak Radar", icon: "🔭", cat: "Health & Body", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/panorama-outbreak-radar/", note: "" }
+      ];
+
+      var WORKS = [
+        { name: "QUENNE INITIATIVE", icon: "👑", sub: "The founder's home — flagship page", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-initiative/" },
+        { name: "SG CHANNEL", icon: "📺", sub: "Disaster news & preparedness — Japan, Philippines & the world", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/" },
+        { name: "THE REPO CREW — Overall Report", icon: "🐙", sub: "285 public repos audited & tended", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/repo-crew-overall-report/" },
+        { name: "Philippine Festival Tokyo 2026 — Complete Documentation", icon: "🎉", sub: "Both festival days, full program order", url: "https://muse.ai/s/philippine-festival-schedule-xlv6ixixixsipxfn/i9ng7Nrx1FZuM5hewSppI3MqCjt-myFZymAG09M5JRc" },
+        { name: "PhilFest Media — Documentary (Day 1)", icon: "🎞️", sub: "Day 1 documentary story", url: "https://muse.ai/s/philfest-media-documentary-xexf6jxzxbw0os2/gzhC8Vy2SrYolSkcOk0dOEi9N5ykwzrXE8hdSMG4ZV0" },
+        { name: "Day 2 — From Sunshine to Sunset", icon: "🌇", sub: "Day 2 documentary story", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/philfest-day-2-the-whole-story/" },
+        { name: "eLIBRARY", icon: "📚", sub: "The book collection — Google Drive shelf", url: "https://drive.google.com/drive/folders/12AhKuNKsylVJyJtj2NOLT_FTxxYQ1-yq" },
+        { name: "Daily Work Routine", icon: "🌅", sub: "The factory-day routine page", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/daily-work-routine/" },
+        { name: "SG WEB BROWSER", icon: "🌐", sub: "App № 91 — the fleet's own browser: search bar & quick doors", url: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-web-browser/" }
+      ];
+
+      var STATUSES = [
+        { id: "live",     label: "LIVE",        cls: "st-live" },
+        { id: "check",    label: "NEEDS CHECK", cls: "st-check" },
+        { id: "updating", label: "UPDATING",    cls: "st-updating" },
+        { id: "paused",   label: "PAUSED",      cls: "st-paused" }
+      ];
+
+      /* In-memory board state for this visit (kept via Backup & Restore). */
+      var boardState = {};   /* n -> { status: id, checked: "Dec 4, 2026" } */
+      var logEntries = [];   /* { app, text, date } */
+      var feedbackEntries = [];   /* { app, stars, topic, summary, status, date } — logged by hand from the SAFEWAY GUARDIAN account inbox */
+      APPS.forEach(function (a) { boardState[a.n] = { status: "live", checked: "" }; });
+      boardState[1].checked = "Dec 4, 2026";
+      boardState[42].checked = "Dec 4, 2026";
+      boardState[43].checked = "Dec 4, 2026";
+      boardState[44].checked = "Dec 4, 2026";
+      boardState[45].checked = "Dec 4, 2026";
+      boardState[46].checked = "Dec 4, 2026";
+      boardState[47].checked = "Dec 4, 2026";
+      boardState[48].checked = "Dec 4, 2026";
+      boardState[49].checked = "Dec 4, 2026";
+      boardState[50].checked = "Dec 4, 2026";
+      boardState[51].checked = "Dec 4, 2026";
+      boardState[52].checked = "Dec 4, 2026";
+      boardState[53].checked = "Dec 4, 2026";
+      boardState[54].checked = "Dec 4, 2026";
+      boardState[55].checked = "Dec 4, 2026";
+      boardState[56].checked = "Dec 4, 2026";
+      boardState[57].checked = "Dec 4, 2026";
+      boardState[58].checked = "Dec 5, 2026";
+      boardState[59].checked = "Dec 5, 2026";
+      boardState[60].checked = "Dec 5, 2026";
+      boardState[61].checked = "Dec 5, 2026";
+      boardState[62].checked = "Dec 5, 2026";
+      boardState[63].checked = "Dec 5, 2026";
+      boardState[64].checked = "Dec 5, 2026";
+      boardState[65].checked = "Dec 5, 2026";
+      boardState[66].checked = "Dec 5, 2026";
+      boardState[67].checked = "Dec 5, 2026";
+      boardState[68].checked = "Dec 5, 2026";
+      boardState[69].checked = "Dec 5, 2026";
+      boardState[70].checked = "Dec 5, 2026";
+      boardState[71].checked = "Dec 5, 2026";
+      boardState[72].checked = "Dec 5, 2026";
+      boardState[73].checked = "Dec 5, 2026";
+      boardState[74].checked = "Dec 5, 2026";
+      boardState[75].checked = "Dec 6, 2026";
+      boardState[76].checked = "Dec 6, 2026";
+      boardState[77].checked = "Dec 6, 2026";
+      boardState[78].checked = "Dec 6, 2026";
+      boardState[79].checked = "Dec 7, 2026";
+      boardState[80].checked = "Dec 7, 2026";
+      boardState[81].checked = "Dec 7, 2026";
+      boardState[82].checked = "Dec 7, 2026";
+      boardState[83].checked = "Dec 7, 2026";
+      boardState[84].checked = "Dec 7, 2026";
+      boardState[85].checked = "Dec 7, 2026";
+      boardState[86].checked = "Dec 7, 2026";
+      boardState[87].checked = "Dec 7, 2026";
+      boardState[88].checked = "Dec 7, 2026";
+      boardState[89].checked = "Dec 7, 2026";
+      boardState[90].checked = "Dec 7, 2026";
+      boardState[91].checked = "Dec 8, 2026";
+      /* Dec 7, 2026 — Fleet Bug Watch found six bugs; founder ordered all six fixed.
+         All six fixed and re-shared live the same morning — palette locks verified,
+         ProCut's PLAY SEQUENCE now asks for a clip first. */
+      boardState[2].status = "live";
+      boardState[2].checked = "Dec 7, 2026";   /* PROCUT STUDIO — PLAY SEQUENCE fixed */
+      boardState[6].status = "live";
+      boardState[6].checked = "Dec 7, 2026";   /* EVENT STUDIO — palette locked */
+      boardState[9].status = "live";
+      boardState[9].checked = "Dec 7, 2026";   /* HERBAL GUARDIAN — palette locked */
+      boardState[11].status = "live";
+      boardState[11].checked = "Dec 7, 2026";  /* COMPUTER MEDIC — palette locked */
+      boardState[12].status = "live";
+      boardState[12].checked = "Dec 7, 2026";  /* BP DIARY — Public Edition — palette locked */
+      boardState[14].status = "live";
+      boardState[14].checked = "Dec 7, 2026";  /* SG JOB FINDER — palette locked */
+      logEntries.push({ app: "SAFEWAY GUARDIAN", text: "Opening logo removed — app now opens straight to the main page.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG PEOPLE CIRCLE", text: "App № 44 released — shared, dashboarded, QR poster verified.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG STORM CHASER", text: "Released as № 45 — live storm tracker, dashboard + QUENNE at 45, Patrol 53 pages.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG eLIBRARY", text: "Built — 45 books, one per app — awaiting release decision.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "This tower built — private founder view over all 44 apps.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 50 apps (№ 46–50 live); eLIBRARY released.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 52 apps (№ 51–52 live); Patrol now 60 pages.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 54 apps (№ 53–54 live); Patrol now 62 pages.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG CORE OS", text: "Gained a real UTILITIES deck: calculator, compass, flashlight, stopwatch & timer, unit converter, SG FILES + Recycle Bin.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "QUANTUM GUARDIAN PRO", text: "Released as № 55 — AI threat-detection & quarantine engine, with the real-file scan addition: pick a file and it measures the real bytes on-device.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG QUANTUM OS", text: "Released as № 56 — the living web edition of the Quantum OS line, with the Fleet Dock.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "THE FLEET", text: "QUENNE CREW TRAINING FACILITY opened in Google Drive — the crew's training books live there now.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "THE FLEET", text: "Training Drill № 1 passed — counts verified at 56 everywhere; SG CORE OS stale “51” wordings fixed.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 56 apps (№ 55–56 live); Patrol now 64 pages.", date: "Dec 4, 2026" });
+      logEntries.push({ app: "QUENNE-MED-AI-OS", text: "Released as № 77 — the medical AI OS, awake as the 21st OS.", date: "Dec 6, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed — № 77 QUENNE-MED-AI-OS added; fleet now 77 public apps, 21 OSes awake.", date: "Dec 6, 2026" });
+      logEntries.push({ app: "THE FLEET", text: "Fleet Bug Watch — first report: colour-switching bug found on 5 apps (Event Studio, Herbal Guardian, Computer Medic, BP Diary Public Edition, SG Job Finder) whose colours follow the phone's light/dark setting instead of staying locked; plus ProCut Studio's PLAY SEQUENCE stays silent when no clips are added yet. Front doors all clean; no sticky bars, no sideways scroll in the 18 pages checked.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "THE FLEET", text: "Founder's order: fix all six bugs now. Palette locks on the five apps, and ProCut's PLAY SEQUENCE will ask for a clip first. The six stand UPDATING on this board until each fix is verified and re-shared.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "THE FLEET", text: "All six Bug Watch bugs fixed and re-shared live: palette locks on Event Studio, Herbal Guardian, Computer Medic, BP Diary Public Edition and SG Job Finder; ProCut Studio's PLAY SEQUENCE now asks for a clip first.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 81 apps — № 81 SG UNIVERSITY ANALYTICS live.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "QUENNE-ENERGOS", text: "Awakened as № 82 — the fleet's 23rd awakened OS: the Quantum Edge Neuromorphic Energy Operating System, a planetary-scale energy intelligence platform (Triad Vulcan · Sol · Terra). Its twin, Student № 12 QUENNE-ENERGOS-LLM, enrolled in the QUENNE Crew Training Facility the same day.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 82 apps — № 82 QUENNE-ENERGOS live; Patrol now 90 pages.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "QUENNE-MED BIO-FACTORY", text: "№ 83 QUENNE-MED BIO-FACTORY released — the organ-regeneration chapter of the QUENNE-MED line, built from the founder's two vision posters under the honesty frame (vision/design concept, education only, not a medical service)", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 83 apps — № 83 QUENNE-MED BIO-FACTORY live; Patrol now 91 pages.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG CHANNEL", text: "Released as № 89 — disaster news & preparedness channel rebuilt in the fleet; plain SG CHANNEL replaces JP CHANNEL as the Guardian's sponsor (no sponsor wording).", date: "Dec 7, 2026" });
+      logEntries.push({ app: "THE FLEET", text: "Release cascade — five waiting apps released together: № 85 SG SOCIAL CIRCLE, № 86 QUENNE SUPERCOMPUTER, № 87 MUSEUM OF LIGHT — GENESIS HALL, № 88 THE EXPANDED ARCHIVE, № 89 SG CHANNEL. Fleet now 89 public apps; Patrol now 96 pages.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 89 apps — № 85–89 live.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL", text: "Released as № 90 — the Trio: SG Channel (the eyes), SG People Circle (the people) and Safeway Guardian (the shield) interconnected in one edition — each one helps the other.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 90 apps — № 90 live. Fleet now 90 public apps.", date: "Dec 7, 2026" });
+      logEntries.push({ app: "SG WEB BROWSER", text: "Released as № 91 — the fleet's own web browser: one big bar for addresses & search (Google / DuckDuckGo / Bing), 20 quick doors to the fleet and the world, plus My Doors for your own favourites.", date: "Dec 8, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 91 apps — № 91 SG WEB BROWSER live; Patrol now 97 pages.", date: "Dec 8, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 105 apps — № 93–105 live: QUENNE GAMES, TRINITY TNMC-AI, SG EARTH GUARDIAN, SG MULTIMODAL DISCOVERY ENGINE, SG CONNECT, SG GOLDEN PATH, SAFEWAY GUARDIAN — THE RESCUE SYSTEM, AERO-DUO, SG CONVERTER, SGPL APP-BUILDER, SG MULTIMODAL APP-BUILDER, SG VAULT DRIVE and SG MAP. Fleet now 105 public apps.", date: "Dec 13, 2026" });
+      logEntries.push({ app: "SG CONTROL TOWER", text: "Board refreshed to 107 apps — № 106–107 live: MULTI MODAL SMART CITY CYBER SHIELD + PANORAMA — Outbreak Radar.", date: "Dec 13, 2026" });
+
+      function statusById(id) {
+        for (var i = 0; i < STATUSES.length; i++) if (STATUSES[i].id === id) return STATUSES[i];
+        return STATUSES[0];
+      }
+      function todayLabel() {
+        return new Date().toLocaleDateString("en-US", { timeZone: "Asia/Tokyo", month: "short", day: "numeric", year: "numeric" });
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+
+      /* ================= Clock (Tokyo) ================= */
+      function tickClock() {
+        var now = new Date();
+        var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(now);
+        var hh = "", mm = "", ss = "";
+        parts.forEach(function (p) {
+          if (p.type === "hour") hh = p.value;
+          if (p.type === "minute") mm = p.value;
+          if (p.type === "second") ss = p.value;
+        });
+        document.getElementById("clock").innerHTML = esc(hh) + ":" + esc(mm) + '<span class="sec">:' + esc(ss) + "</span>";
+        document.getElementById("dateline").textContent =
+          new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now) + " · Tokyo, Japan";
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      /* ================= Analytics chart ================= */
+      function renderChart() {
+        var counts = {};
+        APPS.forEach(function (a) { counts[a.cat] = (counts[a.cat] || 0) + 1; });
+        var cats = Object.keys(counts).sort(function (x, y) { return counts[y] - counts[x]; });
+        var max = 0;
+        cats.forEach(function (c) { if (counts[c] > max) max = counts[c]; });
+        var html = "";
+        cats.forEach(function (c) {
+          var pct = Math.round((counts[c] / max) * 100);
+          html += '<div class="chart-row"><div class="chart-label">' + esc(c) + '</div>' +
+            '<div class="chart-track"><div class="chart-bar" style="width:' + pct + '%"></div></div>' +
+            '<div class="chart-num">' + counts[c] + "</div></div>";
+        });
+        document.getElementById("catChart").innerHTML = html;
+      }
+
+      /* ================= Monitoring board ================= */
+      var boardEl = document.getElementById("board");
+      function renderBoard() {
+        var q = document.getElementById("searchBox").value.trim().toLowerCase();
+        var cat = document.getElementById("catFilter").value;
+        var st = document.getElementById("statusFilter").value;
+        var html = "";
+        var shown = 0;
+        APPS.forEach(function (a) {
+          var s = boardState[a.n];
+          if (q && a.name.toLowerCase().indexOf(q) === -1) return;
+          if (cat !== "all" && a.cat !== cat) return;
+          if (st !== "all" && s.status !== st) return;
+          shown++;
+          var so = statusById(s.status);
+          html += '<article class="app-card">' +
+            '<div class="app-head"><div class="app-icon" aria-hidden="true">' + a.icon + "</div>" +
+            '<div><div class="app-num">APP № ' + a.n + '</div><h3 class="app-name">' + esc(a.name) + '</h3>' +
+            '<p class="app-cat">' + esc(a.cat) + "</p></div></div>" +
+            (a.note ? '<p class="app-note">' + esc(a.note) + "</p>" : "") +
+            '<div class="app-meta"><span>Last checked: <strong>' + esc(s.checked || "—") + "</strong></span></div>" +
+            '<div class="app-actions">' +
+            '<button type="button" class="status-btn ' + so.cls + '" data-cycle="' + a.n + '" aria-label="Status for ' + esc(a.name) + ': ' + so.label + '. Tap to change."><span class="dot" aria-hidden="true"></span>' + so.label + "</button>" +
+            '<button type="button" class="btn dark" data-check="' + a.n + '">✓ CHECKED</button>' +
+            '<a class="btn" style="grid-column: 1 / -1;" href="' + a.url + '" target="_blank" rel="noopener">OPEN APP →</a>' +
+            "</div></article>";
+        });
+        /* SG eLIBRARY is now a full fleet app (№ 47) in APPS above — no watch entry. */
+        boardEl.innerHTML = html;
+        document.getElementById("emptyMsg").hidden = shown !== 0;
+        var live = 0, attention = 0;
+        APPS.forEach(function (a) {
+          if (boardState[a.n].status === "live") live++;
+          else attention++;
+        });
+        document.getElementById("statLive").textContent = live;
+        document.getElementById("statAttention").textContent = attention;
+      }
+
+      boardEl.addEventListener("click", function (ev) {
+        var cyc = ev.target.closest("[data-cycle]");
+        var chk = ev.target.closest("[data-check]");
+        if (cyc) {
+          var n1 = parseInt(cyc.getAttribute("data-cycle"), 10);
+          var cur = boardState[n1].status;
+          var idx = 0;
+          STATUSES.forEach(function (s, i) { if (s.id === cur) idx = i; });
+          boardState[n1].status = STATUSES[(idx + 1) % STATUSES.length].id;
+          renderBoard();
+          toast("Status updated — " + statusById(boardState[n1].status).label);
+        } else if (chk) {
+          var n2 = parseInt(chk.getAttribute("data-check"), 10);
+          boardState[n2].checked = todayLabel();
+          if (boardState[n2].status === "check") boardState[n2].status = "live";
+          renderBoard();
+          toast("✓ Checked today — stamped " + todayLabel());
+        }
+      });
+
+      /* ================= Works list ================= */
+      function renderWorks() {
+        var html = "";
+        WORKS.forEach(function (w) {
+          html += '<div class="watch-item"><div class="wi-icon" aria-hidden="true">' + w.icon + "</div>" +
+            '<div class="wi-body"><h3>' + esc(w.name) + "</h3><p>" + esc(w.sub) + "</p></div>" +
+            '<a class="btn small" href="' + w.url + '" target="_blank" rel="noopener">OPEN →</a></div>';
+        });
+        document.getElementById("worksList").innerHTML = html;
+      }
+
+      /* ================= Update log ================= */
+      function renderLog() {
+        var html = "";
+        logEntries.forEach(function (e, i) {
+          html += '<div class="log-entry"><div class="le-body"><span class="le-app">' + esc(e.app) + '</span> ' +
+            '<span class="le-date">· ' + esc(e.date) + '</span><p class="le-text">' + esc(e.text) + "</p></div>" +
+            '<button type="button" class="log-del" data-del="' + i + '" aria-label="Delete this log entry">✕</button></div>';
+        });
+        document.getElementById("logList").innerHTML = html;
+        document.getElementById("logEmpty").style.display = logEntries.length ? "none" : "block";
+      }
+      document.getElementById("logAdd").addEventListener("click", function () {
+        var app = document.getElementById("logApp").value;
+        var text = document.getElementById("logText").value.trim();
+        if (!text) { toast("Write what changed first."); return; }
+        logEntries.unshift({ app: app, text: text, date: todayLabel() });
+        document.getElementById("logText").value = "";
+        renderLog();
+        toast("📝 Log entry added.");
+      });
+      document.getElementById("logList").addEventListener("click", function (ev) {
+        var del = ev.target.closest("[data-del]");
+        if (!del) return;
+        logEntries.splice(parseInt(del.getAttribute("data-del"), 10), 1);
+        renderLog();
+        toast("Entry removed.");
+      });
+
+      /* ================= Feedback desk =================
+         Same pattern as the board & logbook: in-visit state, kept via the
+         Tower backup file (the feedback list rides in the same backup JSON). */
+      var FB_STATUSES = [
+        { id: "new",    label: "NEW",          cls: "st-check" },
+        { id: "seen",   label: "SEEN",         cls: "st-updating" },
+        { id: "action", label: "ACTION TAKEN", cls: "st-live" }
+      ];
+      function fbStatusById(id) {
+        for (var i = 0; i < FB_STATUSES.length; i++) if (FB_STATUSES[i].id === id) return FB_STATUSES[i];
+        return FB_STATUSES[0];
+      }
+      function starStr(n) {
+        var s = "";
+        for (var i = 0; i < 5; i++) s += i < n ? "★" : "☆";
+        return s;
+      }
+      function renderFeedback() {
+        var html = "";
+        feedbackEntries.forEach(function (e, i) {
+          var so = fbStatusById(e.status);
+          html += '<div class="log-entry fb-entry"><div class="le-body"><span class="le-app">' + esc(e.app) + '</span> ' +
+            '<span class="fb-stars" aria-label="' + e.stars + ' of 5 stars">' + starStr(e.stars) + '</span> ' +
+            '<span class="le-date">· ' + esc(e.date) + '</span>' +
+            '<p class="le-text"><span class="fb-topic">' + esc(e.topic || "General") + '</span> — ' + esc(e.summary) + "</p></div>" +
+            '<button type="button" class="status-btn fb-status ' + so.cls + '" data-fb-cycle="' + i + '" aria-label="Feedback status: ' + so.label + '. Tap to change."><span class="dot" aria-hidden="true"></span>' + so.label + "</button>" +
+            '<button type="button" class="fb-del" data-fb-del="' + i + '" aria-label="Delete this feedback entry">✕</button></div>';
+        });
+        document.getElementById("fbList").innerHTML = html;
+        document.getElementById("fbEmpty").style.display = feedbackEntries.length ? "none" : "block";
+      }
+      document.getElementById("fbAdd").addEventListener("click", function () {
+        var summary = document.getElementById("fbSummary").value.trim();
+        if (!summary) { toast("Write the message summary first."); return; }
+        feedbackEntries.unshift({
+          app: document.getElementById("fbApp").value,
+          stars: parseInt(document.getElementById("fbStars").value, 10) || 0,
+          topic: document.getElementById("fbTopic").value.trim(),
+          summary: summary,
+          status: "new",
+          date: todayLabel()
+        });
+        document.getElementById("fbTopic").value = "";
+        document.getElementById("fbSummary").value = "";
+        renderFeedback();
+        toast("💬 Feedback logged — status NEW.");
+      });
+      document.getElementById("fbList").addEventListener("click", function (ev) {
+        var cyc = ev.target.closest("[data-fb-cycle]");
+        var del = ev.target.closest("[data-fb-del]");
+        if (cyc) {
+          var i1 = parseInt(cyc.getAttribute("data-fb-cycle"), 10);
+          var cur = feedbackEntries[i1].status;
+          var idx = 0;
+          FB_STATUSES.forEach(function (s, i) { if (s.id === cur) idx = i; });
+          feedbackEntries[i1].status = FB_STATUSES[(idx + 1) % FB_STATUSES.length].id;
+          renderFeedback();
+          toast("Feedback status — " + fbStatusById(feedbackEntries[i1].status).label);
+        } else if (del) {
+          feedbackEntries.splice(parseInt(del.getAttribute("data-fb-del"), 10), 1);
+          renderFeedback();
+          toast("Entry removed.");
+        }
+      });
+
+      /* ================= Backup & restore ================= */
+      document.getElementById("btnDownload").addEventListener("click", function () {
+        var data = { tower: "SG CONTROL TOWER", exported: todayLabel(), board: boardState, log: logEntries, feedback: feedbackEntries };
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sg-control-tower-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        toast("⬇ Backup downloaded.");
+      });
+      document.getElementById("btnCopy").addEventListener("click", function () {
+        var lines = ["SG CONTROL TOWER — STATUS SUMMARY · " + todayLabel(), ""];
+        APPS.forEach(function (a) {
+          var s = boardState[a.n];
+          lines.push("№ " + a.n + " " + a.name + " — " + statusById(s.status).label + (s.checked ? " (checked " + s.checked + ")" : ""));
+        });
+        var text = lines.join("\n");
+        function done() { toast("📋 Summary copied — paste it anywhere."); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      document.getElementById("importFile").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result));
+            if (data.board) {
+              APPS.forEach(function (a) {
+                var s = data.board[a.n];
+                if (s && s.status) boardState[a.n] = { status: s.status, checked: s.checked || "" };
+              });
+            }
+            if (data.log && Object.prototype.toString.call(data.log) === "[object Array]") logEntries = data.log;
+            if (data.feedback && Object.prototype.toString.call(data.feedback) === "[object Array]") feedbackEntries = data.feedback;
+            renderBoard(); renderLog(); renderFeedback();
+            toast("⬆ Backup imported — board restored.");
+          } catch (e) {
+            toast("That file could not be read as a Tower backup.");
+          }
+          ev.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      /* ================= Filters & init ================= */
+      (function init() {
+        var cats = [];
+        APPS.forEach(function (a) { if (cats.indexOf(a.cat) === -1) cats.push(a.cat); });
+        cats.sort();
+        var cf = document.getElementById("catFilter");
+        cf.innerHTML = '<option value="all">All categories</option>' + cats.map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + "</option>";
+        }).join("");
+        var la = document.getElementById("logApp");
+        la.innerHTML = APPS.map(function (a) {
+          return '<option value="' + esc(a.name) + '">№ ' + a.n + " · " + esc(a.name) + "</option>";
+        }).join("") + '<option value="THE FLEET">THE FLEET (general)</option>';
+        var fa = document.getElementById("fbApp");
+        fa.innerHTML = APPS.map(function (a) {
+          return '<option value="' + esc(a.name) + '">№ ' + a.n + " · " + esc(a.name) + "</option>";
+        }).join("") +
+          '<option value="SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL (THE TRIO)">№ 90 · SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL (THE TRIO)</option>' +
+          '<option value="QUENNE">QUENNE</option>' +
+          '<option value="NICK SANTIAGO APP DASHBOARD">NICK SANTIAGO APP DASHBOARD</option>' +
+          '<option value="THE FLEET">THE FLEET (general)</option>';
+        document.getElementById("searchBox").addEventListener("input", renderBoard);
+        cf.addEventListener("change", renderBoard);
+        document.getElementById("statusFilter").addEventListener("change", renderBoard);
+        renderChart();
+        renderBoard();
+        renderWorks();
+        renderLog();
+        renderFeedback();
+      })();
+    </script>
+  </body>
+</html>
